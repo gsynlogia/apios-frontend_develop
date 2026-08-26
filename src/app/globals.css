@@ -484,9 +484,7 @@
   .apios-pas-postac {
     --postac-wystaje: 50px;
     --postac-luz: 40px;
-  }
 
-  .apios-pas-postac--wystaje {
     margin-block: calc(var(--postac-wystaje) + var(--postac-luz));
   }
 

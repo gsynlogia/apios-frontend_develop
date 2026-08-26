@@ -10,6 +10,31 @@ import { expect, test } from "@playwright/test";
  */
 
 test.describe("Formularz kontaktowy", () => {
+  test("formularz stoi obok konsultantki, a nie pod nią", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/kontakt");
+    await page.waitForTimeout(800);
+
+    const miara = await page.evaluate(() => {
+      const karta = document.querySelector("form")!.closest("[class*='rounded-xl']")!;
+      const postac = [...document.querySelectorAll('img[src*="/images/postacie/"]')].find(
+        (i) => i.getClientRects().length > 0,
+      )!;
+      const rk = karta.getBoundingClientRect();
+      const rp = postac.getBoundingClientRect();
+      return {
+        odstepWBok: Math.round(rp.left - rk.right),
+        roznicaDolu: Math.round(rp.bottom - rk.bottom),
+      };
+    });
+
+    // Do 2026-08-26 postać kończyła się na 920 px, a formularz zaczynał na 1164 px —
+    // stały jeden pod drugim i nic ich ze sobą nie wiązało.
+    expect(miara.odstepWBok).toBeGreaterThan(0);
+    // Wspólna dolna linia: obie kolumny są w tym samym wierszu siatki.
+    expect(Math.abs(miara.roznicaDolu)).toBeLessThanOrEqual(2);
+  });
+
   test("zakładka kontaktu ma formularz z kompletem pól", async ({ page }) => {
     await page.goto("/kontakt");
 

@@ -18,6 +18,11 @@ import { Container } from "./ui/Container";
  * której nie ma w tekście obok. Na wąskim ekranie znika i nie jest wtedy
  * w ogóle pobierana — tam liczy się treść, nie gest.
  *
+ * Postać przebija OBIE krawędzie tła i wystaje z nich TYLE SAMO — rysunek
+ * jest zakotwiczony do obu naraz, więc stamtąd bierze wysokość i nie da się
+ * tych dwóch wartości rozjechać. Liczba mieszka w `globals.css`,
+ * w klasie `.apios-pas-postac`.
+ *
  * 🔴 Rysunek jest WYJĘTY Z PRZEPŁYWU (`absolute`). Stojąc w przepływie, sam
  * narzucał wysokość pasa: wysoka sylwetka na podstronie usługi rozciągała go
  * do 873 px. Teraz jest odwrotnie — to pas wyznacza wysokość rysunku, a jego
@@ -44,21 +49,6 @@ export interface PasZPostaciaProps {
   punkty?: readonly string[];
   /** Powierzchnia pasa — dobierana tak, by odcinał się od sąsiadów. */
   tlo?: "tint" | "sunken";
-  /**
-   * Postać przebija górną i dolną krawędź tła.
-   *
-   * Powód: postać wycięta z tła, która kończy się dokładnie na krawędzi pasa,
-   * wygląda jak naklejka przyklejona do prostokąta. Gdy przebija obie krawędzie,
-   * człowiek stoi W scenie, a nie na niej.
-   *
-   * Wystawanie jest RÓWNE z góry i z dołu — rysunek jest zakotwiczony do obu
-   * krawędzi pasa naraz, więc stamtąd bierze wysokość i nie da się tych dwóch
-   * wartości rozjechać. Liczba mieszka w `globals.css`, w `.apios-pas-postac`.
-   *
-   * Wyłączane tam, gdzie nad pasem stoi już nagłówek strony i wystająca głowa
-   * wchodziłaby mu w drogę (zakładka kontaktu).
-   */
-  wystaje?: boolean;
   className?: string;
 }
 
@@ -74,7 +64,6 @@ export function PasZPostacia({
   akcja,
   punkty,
   tlo = "tint",
-  wystaje = true,
   className,
 }: PasZPostaciaProps) {
   return (
@@ -82,9 +71,6 @@ export function PasZPostacia({
       className={cn(
         "apios-pas-postac",
         tlo === "tint" ? "bg-tint" : "bg-sunken",
-        // Miejsce nad i pod pasem, w które postać ma czym wystawać. Wynika
-        // wprost z wystawania — patrz `.apios-pas-postac--wystaje`.
-        wystaje && "apios-pas-postac--wystaje",
         className,
       )}
     >
@@ -134,32 +120,20 @@ export function PasZPostacia({
             </ul>
           )}
 
-          {wystaje ? (
-            // Kolumna rozciągnięta na całą wysokość pasa (`self-stretch`) jest
-            // układem odniesienia dla rysunku: bez tego pudełko o zerowej
-            // wysokości usiadłoby na dolnej krawędzi i „bottom" liczyłoby się
-            // od niego, a nie od pasa. Sama kolumna nie wnosi wysokości —
-            // jej jedyne dziecko jest wyjęte z przepływu.
-            <div className={cn("relative hidden self-stretch lg:block", KOLUMNA_POSTACI)}>
-              <Postac
-                slug={postac}
-                odbij={odbij}
-                krawedz={odbij ? "lewa" : "prawa"}
-                sizes="(min-width: 1280px) 430px, 360px"
-                className="apios-pas-postac-rysunek pointer-events-none absolute"
-              />
-            </div>
-          ) : (
-            <div className={cn("relative hidden self-end lg:block", KOLUMNA_POSTACI)}>
-              <Postac
-                slug={postac}
-                odbij={odbij}
-                krawedz={odbij ? "lewa" : "prawa"}
-                sizes="(min-width: 1280px) 430px, 360px"
-                className="h-[480px] w-full xl:h-[540px]"
-              />
-            </div>
-          )}
+          {/* Kolumna rozciągnięta na całą wysokość pasa (`self-stretch`) jest
+              układem odniesienia dla rysunku: bez tego pudełko o zerowej
+              wysokości usiadłoby na dolnej krawędzi i „bottom" liczyłoby się
+              od niego, a nie od pasa. Sama kolumna nie wnosi wysokości —
+              jej jedyne dziecko jest wyjęte z przepływu. */}
+          <div className={cn("relative hidden self-stretch lg:block", KOLUMNA_POSTACI)}>
+            <Postac
+              slug={postac}
+              odbij={odbij}
+              krawedz={odbij ? "lewa" : "prawa"}
+              sizes="(min-width: 1280px) 430px, 360px"
+              className="apios-pas-postac-rysunek pointer-events-none absolute"
+            />
+          </div>
         </div>
       </Container>
     </section>
