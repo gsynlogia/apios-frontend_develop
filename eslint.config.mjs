@@ -13,10 +13,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "coverage/**",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "jest.config.js",
-    "jest.setup.js",
     // Środowisko Pythona dla narzędzia obcinającego czcionki — cudzy kod,
     // nie nasz do sprawdzania.
     ".venv-fonts/**",
